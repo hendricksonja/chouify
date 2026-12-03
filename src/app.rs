@@ -260,30 +260,22 @@ impl ObamifyApp {
         let size = (DEFAULT_RESOLUTION, DEFAULT_RESOLUTION);
         egui_extras::install_image_loaders(&cc.egui_ctx);
 
-        // get all folders in ../presets
-        let presets: Vec<Preset> = if let Some(storage) = cc.storage {
-            eframe::get_value(storage, "presets").unwrap_or(get_presets())
-        } else {
-            get_presets()
-        };
+        let mut presets = get_presets();
+        let built_in_count = presets.len();
+        if let Some(saved) = cc
+            .storage
+            .and_then(|storage| eframe::get_value::<Vec<Preset>>(storage, "jmacify_user_presets"))
+        {
+            presets.extend(saved);
+        }
 
-        let has_obamified_once = if let Some(storage) = cc.storage {
-            eframe::get_value::<bool>(storage, "has_obamified_once").unwrap_or(false)
+        let has_jmacified_once = if let Some(storage) = cc.storage {
+            eframe::get_value::<bool>(storage, "has_jmacified_once").unwrap_or(false)
         } else {
             false
         };
 
-        #[cfg(target_arch = "wasm32")]
-        let random_preset = (js_sys::Math::random() * (presets.len() as f64)) as usize;
-
-        #[cfg(not(target_arch = "wasm32"))]
-        let random_preset = frand::Rand::with_seed(
-            std::time::SystemTime::now().elapsed().unwrap().as_nanos() as u64,
-        )
-        .gen_range(0..presets.len() as u64) as usize;
-
-        let (seed_count, seeds, colors, sim) =
-            morph_sim::init_image(size.0, presets[random_preset].clone());
+        let (seed_count, seeds, colors, sim) = morph_sim::init_image(size.0, presets[0].clone());
 
         // === Buffers ===
         let seed_buf = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
@@ -798,7 +790,7 @@ impl ObamifyApp {
             preview_image: None,
             #[cfg(not(target_arch = "wasm32"))]
             stroke_count: 0,
-            gui: gui::GuiState::default(presets, random_preset, has_obamified_once),
+            gui: gui::GuiState::default(presets, built_in_count, has_jmacified_once),
             frame_count: 0,
             #[cfg(not(target_arch = "wasm32"))]
             current_drawing_id: Arc::new(AtomicU32::new(0)),
@@ -1813,4 +1805,4 @@ macro_rules! include_presets {
     };
 }
 
-include_presets! { "wisetree", "blackhole", "cat", "cat2", "colorful" }
+include_presets! { "cat" }

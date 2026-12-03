@@ -142,7 +142,7 @@ impl GenerationSettings {
     pub fn default(id: Uuid, name: String) -> Self {
         Self {
             name,
-            proximity_importance: 13, // 20
+            proximity_importance: 2,
             algorithm: Algorithm::Genetic,
             id,
             sidelen: 128,
@@ -155,14 +155,7 @@ impl GenerationSettings {
     pub fn get_target(&self) -> Result<(SourceImg, Vec<i64>), Box<dyn std::error::Error>> {
         let target = self.get_raw_target();
         let target = self.target_crop_scale.apply(&target, self.sidelen);
-        let weights = if self.custom_target.is_some() {
-            vec![255; (self.sidelen * self.sidelen) as usize] // uniform weights
-        } else {
-            let target_weights =
-                image::load_from_memory(include_bytes!("weights256.png"))?.to_rgb8();
-            let target_weights = self.target_crop_scale.apply(&target_weights, self.sidelen);
-            load_weights(target_weights)
-        };
+        let weights = vec![255; (self.sidelen * self.sidelen) as usize];
 
         Ok((target, weights))
     }
@@ -201,14 +194,4 @@ impl GenerationSettings {
 
         new
     }
-}
-
-pub fn load_weights(source: SourceImg) -> Vec<i64> {
-    let (width, height) = source.dimensions();
-    let mut weights = vec![0; (width * height) as usize];
-    for (x, y, pixel) in source.enumerate_pixels() {
-        let weight = pixel[0] as i64;
-        weights[(y * width + x) as usize] = weight;
-    }
-    weights
 }
