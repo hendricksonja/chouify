@@ -29,6 +29,12 @@ jobs:
           tar xzf "$asset" trunk
       - name: Build browser app
         run: ./trunk build --release --locked --public-url ./
+      - name: Test the built app in Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/jmacify-test" --no-save --no-audit --no-fund playwright-core@1.55.0
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory dist >"$RUNNER_TEMP/jmacify-http.log" 2>&1 &
+          trap 'kill $!' EXIT
+          NODE_PATH="$RUNNER_TEMP/jmacify-test/node_modules" node tests/web-preview.cjs
       - uses: actions/upload-artifact@v4
         with:
           name: jmacify-web

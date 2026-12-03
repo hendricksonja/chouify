@@ -272,6 +272,16 @@
     <!--Register Service Worker. this will cache the wasm / js scripts for offline use (for PWA functionality). -->
     <!-- Force refresh (Ctrl + F5) to load the latest files instead of cached files  -->
     <script>
+        // Trunk hashes the JS and WASM files independently.
+        function createJmacifyWorker() {
+            const module = document.querySelector('link[rel="modulepreload"][href$=".js"]');
+            const wasm = document.querySelector('link[rel="preload"][type="application/wasm"]');
+            const url = new URL('worker.js', document.baseURI);
+            url.searchParams.set('module', module.href);
+            url.searchParams.set('wasm', wasm.href);
+            return new Worker(url, { type: 'module' });
+        }
+
         // We disable caching during development so that we always view the latest version.
         if ('serviceWorker' in navigator && window.location.hash !== "#dev") {
             window.addEventListener('load', function () {

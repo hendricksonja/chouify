@@ -75,7 +75,14 @@ use wasm_bindgen::closure::Closure;
 #[cfg(target_arch = "wasm32")]
 use wasm_bindgen::{JsCast, JsValue};
 #[cfg(target_arch = "wasm32")]
-use web_sys::{Worker, WorkerOptions, WorkerType, js_sys};
+use web_sys::{Worker, js_sys};
+
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen::prelude::wasm_bindgen]
+extern "C" {
+    #[wasm_bindgen(js_name = createJmacifyWorker)]
+    fn create_jmacify_worker() -> Worker;
+}
 
 pub struct ObamifyApp {
     //prev_frame_time: std::time::Instant,
@@ -829,38 +836,7 @@ impl ObamifyApp {
         }
 
         let worker = {
-            let wasm_script_src = js_sys::Reflect::get(
-                &js_sys::global(),
-                &JsValue::from_str("__wbindgen_script_src"),
-            )
-            .ok()
-            .and_then(|v| v.as_string())
-            .and_then(|url| url.rsplit('/').next().map(|s| format!("./{}", s)))
-            .unwrap_or_else(|| {
-                // Fallback: parse from Error stack trace to find obamify-{hash}.js
-                let error = js_sys::Error::new("stack trace");
-                if let Ok(stack_val) = js_sys::Reflect::get(&error, &JsValue::from_str("stack")) {
-                    if let Some(stack) = stack_val.as_string() {
-                        // Look for obamify-{hash}.js in the stack
-                        if let Some(start) = stack.find("obamify-") {
-                            let rest = &stack[start..];
-                            if let Some(end) = rest.find(".js") {
-                                let filename = &rest[..end + 3];
-                                return format!("./{}", filename);
-                            }
-                        }
-                    }
-                }
-
-                String::from("./obamify.js")
-            });
-
-            // Use worker.js and pass the script name as a query parameter
-            let worker_url = format!("./worker.js?script={}", wasm_script_src);
-
-            let opts = WorkerOptions::new();
-            opts.set_type(WorkerType::Module);
-            let w = Worker::new_with_options(&worker_url, &opts).expect("worker");
+            let w = create_jmacify_worker();
 
             // ---- onerror: may be ErrorEvent OR a generic Event/JsValue ----
             let onerror = Closure::wrap(Box::new(move |e: JsValue| {
