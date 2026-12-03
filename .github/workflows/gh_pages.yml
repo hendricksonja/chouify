@@ -35,10 +35,15 @@ jobs:
           python3 -m http.server 8765 --bind 127.0.0.1 --directory dist >"$RUNNER_TEMP/jmacify-http.log" 2>&1 &
           trap 'kill $!' EXIT
           NODE_PATH="$RUNNER_TEMP/jmacify-test/node_modules" node tests/web-preview.cjs
+      - name: Package the local preview
+        run: |
+          mkdir -p "$RUNNER_TEMP/jmacify-preview"
+          cp -r dist "$RUNNER_TEMP/jmacify-preview/jmacify-web"
+          cp preview/* "$RUNNER_TEMP/jmacify-preview/"
       - uses: actions/upload-artifact@v4
         with:
           name: jmacify-web
-          path: dist/
+          path: ${{ runner.temp }}/jmacify-preview/
           if-no-files-found: error
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main'

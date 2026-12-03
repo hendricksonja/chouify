@@ -8,8 +8,8 @@ Watch a cat's pixels move into a portrait of John MacArthur. Select **JMacify yo
 
 1. Open the **Web preview** run in the repository’s **Actions** tab.
 2. Download the **jmacify-web** artifact and extract it.
-3. In the extracted folder containing `index.html`, run `python -m http.server 8000 --bind 127.0.0.1`.
-4. Open <http://127.0.0.1:8000/>. Press Ctrl+C in the terminal to stop the server.
+3. On Windows, double-click **Start JMacify.cmd**. It uses your existing Python 3 installation and opens <http://127.0.0.1:8766/> in your default browser.
+4. Press Ctrl+C in the terminal to stop. On other platforms, run `python3 Start-JMacify.py` from the extracted folder.
 
 ## Build from source
 
