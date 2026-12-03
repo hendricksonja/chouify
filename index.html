@@ -6,29 +6,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 
 <head>
-    <title>JMacify</title>
+    <title>Chouify</title>
 
-    <meta name="description" content="Rearrange the pixels in your photo into a portrait of John MacArthur.">
+    <meta name="description" content="Rearrange the pixels in your photo into a portrait of Abner Chou.">
     <meta name="keywords" content="image processing, image morphing, optimal transport, meme generator">
     <meta name="author" content="Jason Hendrickson, based on Obamify by Spu7Nix">
     <meta name="robots" content="index, follow">
 
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://jmacify.com/">
-    <meta property="og:title" content="JMacify">
-    <meta property="og:description" content="Rearrange the pixels in your photo into a portrait of John MacArthur.">
-    <meta property="og:image" content="https://jmacify.com/assets/android-chrome-512x512.png">
+    <meta property="og:url" content="https://chouify.com/">
+    <meta property="og:title" content="Chouify">
+    <meta property="og:description" content="Rearrange the pixels in your photo into a portrait of Abner Chou.">
+    <meta property="og:image" content="https://chouify.com/assets/android-chrome-512x512.png">
     <meta property="og:image:width" content="512">
     <meta property="og:image:height" content="512">
-    <meta property="og:site_name" content="JMacify">
+    <meta property="og:site_name" content="Chouify">
 
     <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="https://jmacify.com/">
-    <meta property="twitter:title" content="JMacify">
-    <meta property="twitter:description" content="Rearrange the pixels in your photo into a portrait of John MacArthur.">
-    <meta property="twitter:image" content="https://jmacify.com/assets/android-chrome-512x512.png">
+    <meta property="twitter:url" content="https://chouify.com/">
+    <meta property="twitter:title" content="Chouify">
+    <meta property="twitter:description" content="Rearrange the pixels in your photo into a portrait of Abner Chou.">
+    <meta property="twitter:image" content="https://chouify.com/assets/android-chrome-512x512.png">
 
-    <meta name="application-name" content="JMacify">
+    <meta name="application-name" content="Chouify">
     <meta name="format-detection" content="telephone=no">
 
     <!-- config for our rust wasm binary. go to https://trunkrs.dev/assets/#rust for more customization -->
@@ -257,7 +257,7 @@
 
     <!-- Bottom-left corner icons -->
     <div class="bottom-left-icons">
-        <a href="https://github.com/hendricksonja/jmacify" class="icon-link" target="_blank" rel="noopener noreferrer">
+        <a href="https://github.com/hendricksonja/chouify" class="icon-link" target="_blank" rel="noopener noreferrer">
             <img src="assets/github-mark-white.svg" alt="source code" />
             <span class="icon-text">source code</span>
         </a>
@@ -273,7 +273,7 @@
     <!-- Force refresh (Ctrl + F5) to load the latest files instead of cached files  -->
     <script>
         // Trunk hashes the JS and WASM files independently.
-        function createJmacifyWorker() {
+        function createChouifyWorker() {
             const module = document.querySelector('link[rel="modulepreload"][href$=".js"]');
             const wasm = document.querySelector('link[rel="preload"][type="application/wasm"]');
             const url = new URL('worker.js', document.baseURI);
@@ -364,8 +364,8 @@
 
                     await navigator.share({
                         files: [file],
-                        title: 'JMacify',
-                        text: 'made with https://jmacify.com'
+                        title: 'Chouify',
+                        text: 'made with https://chouify.com'
                     });
                 } catch (error) {
                     if (error.name !== 'AbortError') {

@@ -1,4 +1,4 @@
-var cacheName = "jmacify-pwa"
+var cacheName = "chouify-pwa"
 var filesToCache = [] //["./", "./index.html", "./obamify.js", "./obamify_bg.wasm"]
 
 /* Start the service worker and cache all of the app's content */

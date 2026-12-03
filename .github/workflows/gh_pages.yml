@@ -31,19 +31,19 @@ jobs:
         run: ./trunk build --release --locked --public-url ./
       - name: Test the built app in Chromium
         run: |
-          npm install --prefix "$RUNNER_TEMP/jmacify-test" --no-save --no-audit --no-fund playwright-core@1.55.0
-          python3 -m http.server 8765 --bind 127.0.0.1 --directory dist >"$RUNNER_TEMP/jmacify-http.log" 2>&1 &
+          npm install --prefix "$RUNNER_TEMP/chouify-test" --no-save --no-audit --no-fund playwright-core@1.55.0
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory dist >"$RUNNER_TEMP/chouify-http.log" 2>&1 &
           trap 'kill $!' EXIT
-          NODE_PATH="$RUNNER_TEMP/jmacify-test/node_modules" node tests/web-preview.cjs
+          NODE_PATH="$RUNNER_TEMP/chouify-test/node_modules" node tests/web-preview.cjs
       - name: Package the local preview
         run: |
-          mkdir -p "$RUNNER_TEMP/jmacify-preview"
-          cp -r dist "$RUNNER_TEMP/jmacify-preview/jmacify-web"
-          cp preview/* "$RUNNER_TEMP/jmacify-preview/"
+          mkdir -p "$RUNNER_TEMP/chouify-preview"
+          cp -r dist "$RUNNER_TEMP/chouify-preview/chouify-web"
+          cp preview/* "$RUNNER_TEMP/chouify-preview/"
       - uses: actions/upload-artifact@v4
         with:
-          name: jmacify-web
-          path: ${{ runner.temp }}/jmacify-preview/
+          name: chouify-web
+          path: ${{ runner.temp }}/chouify-preview/
           if-no-files-found: error
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main'

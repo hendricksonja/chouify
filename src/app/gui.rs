@@ -57,14 +57,14 @@ pub(crate) struct GuiState {
     built_in_count: usize,
     error_message: Option<String>,
 
-    has_jmacified_once: bool,
+    has_chouified_once: bool,
 }
 
 impl GuiState {
     pub fn default(
         presets: Vec<Preset>,
         built_in_count: usize,
-        has_jmacified_once: bool,
+        has_chouified_once: bool,
     ) -> GuiState {
         GuiState {
             animate: true,
@@ -85,7 +85,7 @@ impl GuiState {
             current_preset: 0,
             built_in_count,
             error_message: None,
-            has_jmacified_once,
+            has_chouified_once,
         }
     }
 
@@ -139,8 +139,8 @@ fn hide_icons() {
 impl App for ObamifyApp {
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
         let user_presets = &self.gui.presets[self.gui.built_in_count..];
-        eframe::set_value(storage, "jmacify_user_presets", &user_presets);
-        eframe::set_value(storage, "has_jmacified_once", &self.gui.has_jmacified_once);
+        eframe::set_value(storage, "chouify_user_presets", &user_presets);
+        eframe::set_value(storage, "has_chouified_once", &self.gui.has_chouified_once);
     }
     fn update(&mut self, ctx: &egui::Context, frame: &mut Frame) {
         let Some(rs) = frame.wgpu_render_state() else {
@@ -481,7 +481,7 @@ impl App for ObamifyApp {
                                     });
 
                                 // Make button glow if user hasn't obamified once
-                                let button_response = if !self.gui.has_jmacified_once {
+                                let button_response = if !self.gui.has_chouified_once {
                                     // Create a glowing effect by animating the button outline
                                     let time = ui.input(|i| i.time);
                                     let pulse = ((time * 2.0).sin() * 0.5 + 0.5) as f32;
@@ -491,11 +491,11 @@ impl App for ObamifyApp {
                                         (200.0 + pulse * 55.0) as u8,
                                     );
 
-                                    let button = egui::Button::new("JMacify your photo")
+                                    let button = egui::Button::new("Chouify your photo")
                                         .stroke(egui::Stroke::new(1.0, glow_color));
                                     ui.add(button)
                                 } else {
-                                    ui.button("JMacify your photo")
+                                    ui.button("Chouify your photo")
                                 };
 
                                 if button_response.clicked() {
@@ -510,7 +510,7 @@ impl App for ObamifyApp {
                                         hide_icons();
                                     } else {
                                         prompt_image(
-                                            "Choose a photo to JMacify",
+                                            "Choose a photo to Chouify",
                                             self,
                                             |name: String, mut img: SourceImg, app: &mut ObamifyApp| {
                                                 img = ensure_reasonable_size(img);
@@ -555,7 +555,7 @@ impl App for ObamifyApp {
             );
         });
         if self.gui.configuring_generation.is_some() {
-            Window::new("JMacify settings")
+            Window::new("Chouify settings")
                 .max_width(screen_width.min(400.0) * 0.8)
                 //.max_height(500.0)
                 .resizable(false)
@@ -573,7 +573,7 @@ impl App for ObamifyApp {
                         |ui| {
                             ui.set_max_width(max_w);
                             // ui.add(egui::Label::new(
-                            //     egui::RichText::new("JMacify settings")
+                            //     egui::RichText::new("Chouify settings")
                             //         .heading()
                             //         .strong(),
                             // ));
@@ -649,7 +649,7 @@ impl App for ObamifyApp {
 
                             if change_source {
                                 prompt_image(
-                                    "Choose a photo to JMacify",
+                                    "Choose a photo to Chouify",
                                     self,
                                     |_, mut img: SourceImg, app: &mut ObamifyApp| {
                                         img = ensure_reasonable_size(img);
@@ -843,7 +843,7 @@ impl App for ObamifyApp {
                                         self.gui.presets.len() - 1,
                                     );
                                     self.gui.animate = true;
-                                    self.gui.has_jmacified_once = true;
+                                    self.gui.has_chouified_once = true;
                                     self.gui.hide_progress_modal();
                                     ui.close();
                                     break;

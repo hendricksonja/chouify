@@ -234,9 +234,9 @@ impl GifRecorder {
 
     pub(crate) fn get_name(&self, name: String, reverse: bool) -> String {
         if reverse {
-            format!("unjmacify_{}", name)
+            format!("unchouify_{}", name)
         } else {
-            format!("jmacify_{}", name)
+            format!("chouify_{}", name)
         }
     }
 }

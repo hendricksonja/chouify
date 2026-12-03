@@ -80,8 +80,8 @@ use web_sys::{Worker, js_sys};
 #[cfg(target_arch = "wasm32")]
 #[wasm_bindgen::prelude::wasm_bindgen]
 extern "C" {
-    #[wasm_bindgen(js_name = createJmacifyWorker)]
-    fn create_jmacify_worker() -> Worker;
+    #[wasm_bindgen(js_name = createChouifyWorker)]
+    fn create_chouify_worker() -> Worker;
 }
 
 pub struct ObamifyApp {
@@ -271,13 +271,13 @@ impl ObamifyApp {
         let built_in_count = presets.len();
         if let Some(saved) = cc
             .storage
-            .and_then(|storage| eframe::get_value::<Vec<Preset>>(storage, "jmacify_user_presets"))
+            .and_then(|storage| eframe::get_value::<Vec<Preset>>(storage, "chouify_user_presets"))
         {
             presets.extend(saved);
         }
 
-        let has_jmacified_once = if let Some(storage) = cc.storage {
-            eframe::get_value::<bool>(storage, "has_jmacified_once").unwrap_or(false)
+        let has_chouified_once = if let Some(storage) = cc.storage {
+            eframe::get_value::<bool>(storage, "has_chouified_once").unwrap_or(false)
         } else {
             false
         };
@@ -797,7 +797,7 @@ impl ObamifyApp {
             preview_image: None,
             #[cfg(not(target_arch = "wasm32"))]
             stroke_count: 0,
-            gui: gui::GuiState::default(presets, built_in_count, has_jmacified_once),
+            gui: gui::GuiState::default(presets, built_in_count, has_chouified_once),
             frame_count: 0,
             #[cfg(not(target_arch = "wasm32"))]
             current_drawing_id: Arc::new(AtomicU32::new(0)),
@@ -836,7 +836,7 @@ impl ObamifyApp {
         }
 
         let worker = {
-            let w = create_jmacify_worker();
+            let w = create_chouify_worker();
 
             // ---- onerror: may be ErrorEvent OR a generic Event/JsValue ----
             let onerror = Closure::wrap(Box::new(move |e: JsValue| {

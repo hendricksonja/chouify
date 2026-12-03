@@ -1,4 +1,4 @@
-"""Open the local JMacify preview with the Python standard library."""
+"""Open the local Chouify preview with the Python standard library."""
 
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -9,13 +9,13 @@ import webbrowser
 def main():
     folder = Path(__file__).resolve().parent
     if not (folder / "index.html").is_file():
-        folder = folder / "jmacify-web"
+        folder = folder / "chouify-web"
     if not (folder / "index.html").is_file():
-        raise SystemExit("Place this launcher beside the extracted jmacify-web folder.")
+        raise SystemExit("Place this launcher beside the extracted chouify-web folder.")
     handler = partial(SimpleHTTPRequestHandler, directory=str(folder))
-    with ThreadingHTTPServer(("127.0.0.1", 8766), handler) as server:
+    with ThreadingHTTPServer(("127.0.0.1", 8767), handler) as server:
         url = f"http://127.0.0.1:{server.server_port}/"
-        print(f"JMacify is running at {url}\nPress Ctrl+C to stop.", flush=True)
+        print(f"Chouify is running at {url}\nPress Ctrl+C to stop.", flush=True)
         webbrowser.open(url)
         try:
             server.serve_forever()
