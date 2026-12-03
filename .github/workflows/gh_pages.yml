@@ -1,48 +1,65 @@
-name: Github Pages
+name: Web preview
 
-# By default, runs if you push to main. keeps your deployed app in sync with main branch.
 on:
   push:
-    branches:
-      - main
-# to only run when you do a new github release, comment out above part and uncomment the below trigger.
-# on:
-#   release:
-#     types:
-#       - published
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Publish this build to GitHub Pages
+        type: boolean
+        default: false
 
 permissions:
-  contents: write # for committing to gh-pages branch.
+  contents: read
 
 jobs:
-  build-github-pages:
-    runs-on: ubuntu-latest
+  build:
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4 # repo checkout
-      - name: Setup toolchain for wasm
-        run: |
-          rustup update stable
-          rustup default stable
-          rustup set profile minimal
-          rustup target add wasm32-unknown-unknown
-      - name: Rust Cache # cache the rust build artefacts
-        uses: Swatinem/rust-cache@v2
-      - name: Download and install Trunk binary
-        run: wget -qO- https://github.com/thedodd/trunk/releases/latest/download/trunk-x86_64-unknown-linux-gnu.tar.gz | tar -xzf-
-      - name: Build # build
-        # Environment $public_url resolves to the github project page.
-        # If using a user/organization page, remove the `${{ github.event.repository.name }}` part.
-        # using --public-url something will allow trunk to modify all the href paths like from favicon.ico to repo_name/favicon.ico .
-        # this is necessary for github pages where the site is deployed to username.github.io/repo_name and all files must be requested
-        # relatively as eframe_template/favicon.ico. if we skip public-url option, the href paths will instead request username.github.io/favicon.ico which
-        # will obviously return error 404 not found.
-        run: ./trunk build --release --public-url $public_url
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Trunk
         env:
-          public_url: "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
-      - name: Deploy
-        uses: JamesIves/github-pages-deploy-action@v4
+          TRUNK_VERSION: v0.22.2
+        run: |
+          asset=trunk-x86_64-unknown-linux-gnu.tar.gz
+          url="https://github.com/trunk-rs/trunk/releases/download/$TRUNK_VERSION"
+          curl -fsSLO "$url/$asset"
+          echo "26fca8a9952e46cd7d8b8b9a2e2c1786c090fc14b8e10b6678ab4d0f9f1a385f  $asset" | sha256sum -c -
+          tar xzf "$asset" trunk
+      - name: Build browser app
+        run: ./trunk build --release --locked --public-url ./
+      - name: Test the built app in Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/jmacify-test" --no-save --no-audit --no-fund playwright-core@1.55.0
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory dist >"$RUNNER_TEMP/jmacify-http.log" 2>&1 &
+          trap 'kill $!' EXIT
+          NODE_PATH="$RUNNER_TEMP/jmacify-test/node_modules" node tests/web-preview.cjs
+      - name: Package the local preview
+        run: |
+          mkdir -p "$RUNNER_TEMP/jmacify-preview"
+          cp -r dist "$RUNNER_TEMP/jmacify-preview/jmacify-web"
+          cp preview/* "$RUNNER_TEMP/jmacify-preview/"
+      - uses: actions/upload-artifact@v4
         with:
-          folder: dist
-          # this option will not maintain any history of your previous pages deployment
-          # set to false if you want all page build to be committed to your gh-pages branch history
-          single-commit: true
+          name: jmacify-web
+          path: ${{ runner.temp }}/jmacify-preview/
+          if-no-files-found: error
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main'
+        with:
+          path: dist/
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

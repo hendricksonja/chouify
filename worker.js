@@ -1,12 +1,9 @@
-const params = new URLSearchParams(self.location.search)
-const scriptName = params.get("script") || "./obamify.js"
+const params = new URL(self.location.href).searchParams;
+const pending = [];
+self.onmessage = event => pending.push(event);
 
-try {
-  const obamifyModule = await import(scriptName)
-  const wasmName = scriptName.replace(".js", "_bg.wasm")
+const { default: init } = await import(params.get("module"));
+await init({ module_or_path: params.get("wasm") });
 
-  await obamifyModule.default(wasmName)
-} catch (e) {
-  console.error("worker failed to initialize:", e)
-  throw e
-}
+// Rust has now installed its handler. Replay messages received during startup.
+for (const event of pending) self.onmessage(event);

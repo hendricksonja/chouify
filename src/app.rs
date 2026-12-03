@@ -75,7 +75,14 @@ use wasm_bindgen::closure::Closure;
 #[cfg(target_arch = "wasm32")]
 use wasm_bindgen::{JsCast, JsValue};
 #[cfg(target_arch = "wasm32")]
-use web_sys::{Worker, WorkerOptions, WorkerType, js_sys};
+use web_sys::{Worker, js_sys};
+
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen::prelude::wasm_bindgen]
+extern "C" {
+    #[wasm_bindgen(js_name = createJmacifyWorker)]
+    fn create_jmacify_worker() -> Worker;
+}
 
 pub struct ObamifyApp {
     //prev_frame_time: std::time::Instant,
@@ -260,30 +267,22 @@ impl ObamifyApp {
         let size = (DEFAULT_RESOLUTION, DEFAULT_RESOLUTION);
         egui_extras::install_image_loaders(&cc.egui_ctx);
 
-        // get all folders in ../presets
-        let presets: Vec<Preset> = if let Some(storage) = cc.storage {
-            eframe::get_value(storage, "presets").unwrap_or(get_presets())
-        } else {
-            get_presets()
-        };
+        let mut presets = get_presets();
+        let built_in_count = presets.len();
+        if let Some(saved) = cc
+            .storage
+            .and_then(|storage| eframe::get_value::<Vec<Preset>>(storage, "jmacify_user_presets"))
+        {
+            presets.extend(saved);
+        }
 
-        let has_obamified_once = if let Some(storage) = cc.storage {
-            eframe::get_value::<bool>(storage, "has_obamified_once").unwrap_or(false)
+        let has_jmacified_once = if let Some(storage) = cc.storage {
+            eframe::get_value::<bool>(storage, "has_jmacified_once").unwrap_or(false)
         } else {
             false
         };
 
-        #[cfg(target_arch = "wasm32")]
-        let random_preset = (js_sys::Math::random() * (presets.len() as f64)) as usize;
-
-        #[cfg(not(target_arch = "wasm32"))]
-        let random_preset = frand::Rand::with_seed(
-            std::time::SystemTime::now().elapsed().unwrap().as_nanos() as u64,
-        )
-        .gen_range(0..presets.len() as u64) as usize;
-
-        let (seed_count, seeds, colors, sim) =
-            morph_sim::init_image(size.0, presets[random_preset].clone());
+        let (seed_count, seeds, colors, sim) = morph_sim::init_image(size.0, presets[0].clone());
 
         // === Buffers ===
         let seed_buf = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
@@ -798,7 +797,7 @@ impl ObamifyApp {
             preview_image: None,
             #[cfg(not(target_arch = "wasm32"))]
             stroke_count: 0,
-            gui: gui::GuiState::default(presets, random_preset, has_obamified_once),
+            gui: gui::GuiState::default(presets, built_in_count, has_jmacified_once),
             frame_count: 0,
             #[cfg(not(target_arch = "wasm32"))]
             current_drawing_id: Arc::new(AtomicU32::new(0)),
@@ -837,38 +836,7 @@ impl ObamifyApp {
         }
 
         let worker = {
-            let wasm_script_src = js_sys::Reflect::get(
-                &js_sys::global(),
-                &JsValue::from_str("__wbindgen_script_src"),
-            )
-            .ok()
-            .and_then(|v| v.as_string())
-            .and_then(|url| url.rsplit('/').next().map(|s| format!("./{}", s)))
-            .unwrap_or_else(|| {
-                // Fallback: parse from Error stack trace to find obamify-{hash}.js
-                let error = js_sys::Error::new("stack trace");
-                if let Ok(stack_val) = js_sys::Reflect::get(&error, &JsValue::from_str("stack")) {
-                    if let Some(stack) = stack_val.as_string() {
-                        // Look for obamify-{hash}.js in the stack
-                        if let Some(start) = stack.find("obamify-") {
-                            let rest = &stack[start..];
-                            if let Some(end) = rest.find(".js") {
-                                let filename = &rest[..end + 3];
-                                return format!("./{}", filename);
-                            }
-                        }
-                    }
-                }
-
-                String::from("./obamify.js")
-            });
-
-            // Use worker.js and pass the script name as a query parameter
-            let worker_url = format!("./worker.js?script={}", wasm_script_src);
-
-            let opts = WorkerOptions::new();
-            opts.set_type(WorkerType::Module);
-            let w = Worker::new_with_options(&worker_url, &opts).expect("worker");
+            let w = create_jmacify_worker();
 
             // ---- onerror: may be ErrorEvent OR a generic Event/JsValue ----
             let onerror = Closure::wrap(Box::new(move |e: JsValue| {
@@ -1813,4 +1781,4 @@ macro_rules! include_presets {
     };
 }
 
-include_presets! { "wisetree", "blackhole", "cat", "cat2", "colorful" }
+include_presets! { "cat" }

@@ -54,16 +54,17 @@ pub(crate) struct GuiState {
     configuring_generation: Option<(SourceImg, GenerationSettings, GuiImageCache)>,
     saved_config: Option<(SourceImg, GenerationSettings)>,
     pub current_preset: usize,
+    built_in_count: usize,
     error_message: Option<String>,
 
-    has_obamified_once: bool,
+    has_jmacified_once: bool,
 }
 
 impl GuiState {
     pub fn default(
         presets: Vec<Preset>,
-        current_preset: usize,
-        has_obamified_once: bool,
+        built_in_count: usize,
+        has_jmacified_once: bool,
     ) -> GuiState {
         GuiState {
             animate: true,
@@ -81,9 +82,10 @@ impl GuiState {
             //current_settings: GenerationSettings::default(),
             configuring_generation: None,
             saved_config: None,
-            current_preset,
+            current_preset: 0,
+            built_in_count,
             error_message: None,
-            has_obamified_once,
+            has_jmacified_once,
         }
     }
 
@@ -136,8 +138,9 @@ fn hide_icons() {
 
 impl App for ObamifyApp {
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
-        eframe::set_value(storage, "presets", &self.gui.presets);
-        eframe::set_value(storage, "has_obamified_once", &self.gui.has_obamified_once);
+        let user_presets = &self.gui.presets[self.gui.built_in_count..];
+        eframe::set_value(storage, "jmacify_user_presets", &user_presets);
+        eframe::set_value(storage, "has_jmacified_once", &self.gui.has_jmacified_once);
     }
     fn update(&mut self, ctx: &egui::Context, frame: &mut Frame) {
         let Some(rs) = frame.wgpu_render_state() else {
@@ -399,7 +402,7 @@ impl App for ObamifyApp {
                                             self.gui.presets.clone().into_iter().enumerate()
                                         {
                                             ui.horizontal(|ui| {
-                                                let remove_enabled = self.gui.presets.len() > 5;
+                                                let remove_enabled = i >= self.gui.built_in_count;
 
                                                 // Calculate width for delete button (so preset button can fill the rest)
                                                 let del_width = if remove_enabled {
@@ -478,7 +481,7 @@ impl App for ObamifyApp {
                                     });
 
                                 // Make button glow if user hasn't obamified once
-                                let button_response = if !self.gui.has_obamified_once {
+                                let button_response = if !self.gui.has_jmacified_once {
                                     // Create a glowing effect by animating the button outline
                                     let time = ui.input(|i| i.time);
                                     let pulse = ((time * 2.0).sin() * 0.5 + 0.5) as f32;
@@ -488,11 +491,11 @@ impl App for ObamifyApp {
                                         (200.0 + pulse * 55.0) as u8,
                                     );
 
-                                    let button = egui::Button::new("obamify new image")
+                                    let button = egui::Button::new("JMacify your photo")
                                         .stroke(egui::Stroke::new(1.0, glow_color));
                                     ui.add(button)
                                 } else {
-                                    ui.button("obamify new image")
+                                    ui.button("JMacify your photo")
                                 };
 
                                 if button_response.clicked() {
@@ -507,7 +510,7 @@ impl App for ObamifyApp {
                                         hide_icons();
                                     } else {
                                         prompt_image(
-                                            "choose image to obamify",
+                                            "Choose a photo to JMacify",
                                             self,
                                             |name: String, mut img: SourceImg, app: &mut ObamifyApp| {
                                                 img = ensure_reasonable_size(img);
@@ -552,7 +555,7 @@ impl App for ObamifyApp {
             );
         });
         if self.gui.configuring_generation.is_some() {
-            Window::new("obamification settings")
+            Window::new("JMacify settings")
                 .max_width(screen_width.min(400.0) * 0.8)
                 //.max_height(500.0)
                 .resizable(false)
@@ -570,7 +573,7 @@ impl App for ObamifyApp {
                         |ui| {
                             ui.set_max_width(max_w);
                             // ui.add(egui::Label::new(
-                            //     egui::RichText::new("obamification settings")
+                            //     egui::RichText::new("JMacify settings")
                             //         .heading()
                             //         .strong(),
                             // ));
@@ -646,7 +649,7 @@ impl App for ObamifyApp {
 
                             if change_source {
                                 prompt_image(
-                                    "choose image to obamify",
+                                    "Choose a photo to JMacify",
                                     self,
                                     |_, mut img: SourceImg, app: &mut ObamifyApp| {
                                         img = ensure_reasonable_size(img);
@@ -840,7 +843,7 @@ impl App for ObamifyApp {
                                         self.gui.presets.len() - 1,
                                     );
                                     self.gui.animate = true;
-                                    self.gui.has_obamified_once = true;
+                                    self.gui.has_jmacified_once = true;
                                     self.gui.hide_progress_modal();
                                     ui.close();
                                     break;

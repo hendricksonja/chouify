@@ -1,38 +1,24 @@
-[(try it here)](https://obamify.com/)
-# obamify
-revolutionary new technology that turns any image into obama
+# JMacify
 
-![example](example.gif)
+Watch a cat's pixels move into a portrait of John MacArthur. Select **JMacify your photo** to try another picture. Adjust the square crop, then select **start!**. Image processing runs in your browser.
 
-# How to use
+![Cat transformed into John MacArthur](presets/cat/output.png)
 
-**Use the ui at the top of the window to control the animation, choose between saved transformations, and generate new ones.** You can change the source image and target image, and choose how they are cropped to a square (tip: if both the images are faces, try making the eyes overlap). You can also change these advanced settings:
-| Setting               | Description                                                                                     |
-|-----------------------|-------------------------------------------------------------------------------------------------|
-| resolution            | How many cells the images will be divided into. Higher resolution will capture more high frequency details. |
-| proximity importance  | How much the algorithm changes the original image to make it look like the target image. Increase this if you want a more subtle transformation. |
-| algorithm             | The algorithm used to calculate the assignment of each pixel. Optimal will find the mathematically optimal solution, but is extremely slow for high resolutions. |
+## Preview on your computer
 
-# Installations
+1. Open the **Web preview** run in the repository’s **Actions** tab.
+2. Download the **jmacify-web** artifact and extract it.
+3. On Windows, double-click **Start JMacify.cmd**. It uses your existing Python 3 installation and opens <http://127.0.0.1:8766/> in your default browser.
+4. Press Ctrl+C in the terminal to stop. On other platforms, run `python3 Start-JMacify.py` from the extracted folder.
 
-Install the latest version in [releases](https://github.com/Spu7Nix/obamify/releases). Unzip and run the .exe file inside!
-**Note for macOS users:**
-Run 'xattr -C <path/to/app.app>' in your terminal to remove the damaged app warning. 
-### Building from source
+## Build from source
 
-1. Install [Rust](https://www.rust-lang.org/tools/install)
-2. Run `cargo run --release` in the project folder
+Install Rust and Trunk, then run `trunk serve --release --open` from the repository root. The included Rust toolchain configuration selects the WebAssembly target. To build the native application, run `cargo run --release`.
 
-#### Running the web version locally
-1. Install [Rust](https://www.rust-lang.org/tools/install)
-2. Install the required target with `rustup target add wasm32-unknown-unknown`
-3. Install Trunk with `cargo install --locked trunk`
-4. Run `trunk serve --release --open`
+## Adjust the transformation
 
-# Contributing
+The default uses a 128 × 128 grid and a proximity importance of 2. A lower proximity lets colors move farther to match the target. A higher proximity keeps more of the source's original shapes. The fast algorithm is the default. The optimal algorithm can take much longer.
 
-Please open an issue or a pull request if you have any suggestions or find any bugs :)
+## Credits
 
-# How it works
-
-magic
+JMacify adapts [Obamify by Spu7Nix](https://github.com/Spu7Nix/obamify). The upstream software is distributed under the [MIT license](LICENSE).
