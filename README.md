@@ -1,8 +1,8 @@
 # Chouify
 
-Watch a cat's pixels move into a portrait of Abner Chou. Select **Chouify your photo** to try another picture. Adjust the square crop, then select **start!**. Image processing runs in your browser.
+Watch the pixels of The Master's University seal move into a portrait of Abner Chou. Choose **cat** from the preset menu to play the cat transformation, or select **Chouify your photo** to try your own picture. Adjust the square crop, then select **start!**. Image processing runs in your browser.
 
-![Cat transformed into Abner Chou](presets/cat/output.png)
+![The Master's University seal](presets/seal/source.png)
 
 ## Preview on your computer
 
@@ -17,7 +17,7 @@ Install Rust and Trunk, then run `trunk serve --release --open` from the reposit
 
 ## Adjust the transformation
 
-The default uses a 128 × 128 grid and a proximity importance of 2. A lower proximity lets colors move farther to match the target. A higher proximity keeps more of the source's original shapes. The fast algorithm is the default. The optimal algorithm can take much longer.
+The seal preset uses a 256 × 256 grid. When you upload your own photo, the starting resolution is 128 and the proximity importance is 2. A lower proximity lets colors move farther to match the target. A higher proximity keeps more of the source's original shapes. The fast algorithm is the default. The optimal algorithm can take much longer.
 
 ## Credits
 

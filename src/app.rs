@@ -1781,4 +1781,4 @@ macro_rules! include_presets {
     };
 }
 
-include_presets! { "cat" }
+include_presets! { "seal", "cat" }
